@@ -1,19 +1,39 @@
 # Mafiya — 20 December Birthday House
 
-A mobile-first, first-person 3D birthday experience. This is an immersive full-screen 3D environment rather than a conventional multi-page website.
+A mobile-first, full-screen 3D birthday experience in Bengali. It is designed as a first-person walk through a small house, not a conventional multi-page website.
 
-## Deploy
-Open **Settings → Pages → Deploy from a branch**, select `main` and `/ (root)`, then save. Open the published Pages URL on a phone. Serve over HTTPS; ES modules and local media do not work reliably from `file://`.
+## Deploy to Cloudflare Pages
 
-## Included
-- `index.html` — Three.js/WebGL first-person house, interactions, touch controls and Bangla story.
-- `assets/images/mafiya-portrait.jpg` — edited portrait used in the celebration-room frame.
-- `assets/audio/README.txt` — audio notes. Birthday piano, doorbell, switch and heartbeat are synthesised locally with Web Audio API, so no large music download is needed.
+1. Open **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**.
+2. Select `sabbirhosannirob9-oss/Birthday` and branch `main`.
+3. Framework preset: **None**.
+4. Build command: leave blank.
+5. Build output directory: `/` (repository root).
+6. Deploy. Open the generated HTTPS URL on a phone.
 
-## Personalise
-- Replace the portrait at `assets/images/mafiya-portrait.jpg` to change the frame photo.
-- Replace the voice audio placeholder path in `index.html` with `assets/audio/voice-note.mp3` and add your own file.
-- Replace the Facebook placeholder URL in the drawer interaction with the old birthday-wish post URL.
+For an existing Pages project, keep the production branch as `main` and the output directory as `/`. New commits to `main` trigger a new deployment when Git integration is enabled.
 
-## Performance
-The scene uses lightweight geometry, capped device pixel ratio, limited lighting and no heavy post-processing. 60 FPS is a target, not a guarantee; actual performance depends on the phone, browser and GPU. Three.js is loaded from jsDelivr.
+## Experience flow
+
+- Night exterior: touch the doorbell, hear the chime, and enter.
+- Dark room: turn on the light to reveal the birthday room and start the birthday track.
+- Birthday room: portrait, December 20 calendar, cake, candle blow-out (microphone where permitted, touch fallback), and cake-cut interaction.
+- Memory/study room: three Bangla book chapters, gramophone, drawer letter, linked Facebook birthday-wish memory, and a rainy window reveal.
+- Midnight balcony: family prayer, infinity wish counter, heartbeat and lantern finale.
+
+## Files and personalisation
+
+- `index.html` — Three.js scene, touch controls, story, sound and interactions.
+- `sw.js` — service worker. Cache version is bumped on releases so browsers refresh the app shell.
+- `assets/images/mafiya-portrait.jpg` — portrait displayed in the birthday room.
+- `assets/audio/Happy_birthday.mp3` — birthday music.
+- `assets/audio/Voicemail.mp3` — reserved voice-note filename. **This file is intentionally not included yet.** Upload your recording later using this exact path and filename; the gramophone interaction already points here and handles the missing file gracefully.
+
+The old Facebook birthday-wish post is already linked from the drawer interaction.
+
+## Notes
+
+- Serve over HTTPS. Do not open `index.html` directly with `file://`; browser module imports and microphone permissions need a proper web origin.
+- Three.js is loaded from jsDelivr, so the first load needs an internet connection. The service worker caches the same-origin app shell and local media; it does not make the external Three.js CDN fully offline.
+- Microphone access depends on browser permission and HTTPS. If unavailable or denied, the on-screen touch fallback still works.
+- Performance varies by device and browser. The renderer caps pixel ratio and avoids heavy post-processing, but a real-device walkthrough is still required before calling the experience fully tested.
