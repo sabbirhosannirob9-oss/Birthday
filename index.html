@@ -52,25 +52,99 @@ const candle=box(0,1.65,-.25,.07,.34,.07,cream,cake);const flame=sphere(0,1.88,-
 const knife=clickableMesh(box(1.02,1.55,-.25,.75,.035,.12,mat(0xb8c0c8,.25,.8)),()=>cutCake());knife.rotation.z=-.18;knife.visible=false;cake.userData.knife=knife;
 for(let i=0;i<24;i++){const p=sphere((Math.random()-.5)*2.4,.89,-.2+(Math.random()-.5)*1.3,.025,i%2?pink:gold);p.material=mat(i%2?0xa72d4c:0xd7a64f)}
 // doorway cue
-const next=clickableMesh(box(3.4,1.35,-1.6,.15,2.7,.18,gold),()=>transition(makeStudy));say('আলো জ্বলে উঠল! আজকের দিনটা তোমার জন্য, মাফিয়া। মোমবাতিতে ফুঁ দাও, অথবা বোতামটি ছুঁয়ে নেভাও।',8000);piano.volume=.55;piano.currentTime=0;piano.play().catch(()=>{});showAction('ফুঁ দিয়ে মোমবাতি নেভাও',blowOut)}
+const next=clickableMesh(box(3.4,1.35,-1.6,.15,2.7,.18,gold),()=>transition(makeStudy));say('আলো জ্বলে উঠল! আজকের দিনটা তোমার জন্য, মাফিয়া। মোমবাতিতে ফুঁ দাও, অথবা বোতামটি ছুঁয়ে নেভাও।',8000);piano.volume=.55;piano.currentTime=0;piano.play().catch(()=>{});showAction('কেক কাটার ঘরে যাও',()=>transition(makeCakeScene))}
 async function blowOut(){if(candleOut)return;try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const ctx=audioCtx();const source=ctx.createMediaStreamSource(stream);const analyser=ctx.createAnalyser();analyser.fftSize=512;source.connect(analyser);const data=new Uint8Array(analyser.fftSize);say('এবার মোমবাতির দিকে ফুঁ দাও…',3000);let strong=0,frames=0;const started=performance.now();function listen(){analyser.getByteTimeDomainData(data);let sum=0;for(const v of data){const x=(v-128)/128;sum+=x*x}const rms=Math.sqrt(sum/data.length);if(rms>.105)strong++;frames++;if(strong>=5){stream.getTracks().forEach(t=>t.stop());source.disconnect();extinguish();return}if(performance.now()-started<3500){requestAnimationFrame(listen)}else{stream.getTracks().forEach(t=>t.stop());source.disconnect();say('ফুঁ ধরা যায়নি—চাইলে নিচের বোতাম ছুঁয়ে নেভাও।',3500);showAction('স্পর্শ করে মোমবাতি নেভাও',extinguish)}}listen()}catch(e){say('মাইক্রোফোন অনুমতি না থাকলে বোতাম ছুঁয়ে মোমবাতি নেভাও।',3500);showAction('স্পর্শ করে মোমবাতি নেভাও',extinguish)}}
 function extinguish(){if(candleOut)return;candleOut=true;click();const flame=window.birthdayFlame;if(flame)flame.visible=false;const smoke=new THREE.Mesh(new THREE.SphereGeometry(.08,10,8),new THREE.MeshBasicMaterial({color:0xb8b5b0,transparent:true,opacity:.55}));smoke.position.set(0,1.9,-.25);roomGroup.add(smoke);let n=0;const id=setInterval(()=>{smoke.position.y+=.025;smoke.scale.multiplyScalar(1.035);smoke.material.opacity*=.94;if(++n>28){clearInterval(id);roomGroup.remove(smoke)}},30);say('ইচ্ছে মনে মনে চেয়ে নাও… এবার কেক কাটার পালা।',5000);const k=window.celebrationCake;if(k?.userData.knife)k.userData.knife.visible=true;showAction('কেক কাটো',cutCake)}
 function cutCake(){if(cakeCut)return;if(!candleOut){say('আগে মোমবাতিটা নিভিয়ে নাও।');return}cakeCut=true;click();const cake=window.celebrationCake;if(cake){const slice=addMesh(new THREE.CylinderGeometry(.34,.38,.42,3,1,false,0,Math.PI/2),mat(0x7a3426),.45,1.15,-.25);slice.rotation.y=-.5;const frosting=addMesh(new THREE.CylinderGeometry(.35,.35,.1,3,1,false,0,Math.PI/2),mat(0xf4d9c1),.45,1.39,-.25);frosting.rotation.y=-.5;let t=0;const id=setInterval(()=>{slice.position.x+=.025;slice.position.z+=.01;frosting.position.x+=.025;frosting.position.z+=.01;if(++t>25)clearInterval(id)},16)}
-say('শুভ জন্মদিন, মাফিয়া! তোমার দিনগুলো মিষ্টি হোক।',5000);hideAction();setTimeout(()=>showAction('পাশের ঘরে যাও',()=>transition(makeStudy)),2200)}
+say('শুভ জন্মদিন, মাফিয়া! তোমার দিনগুলো মিষ্টি হোক।',5000);hideAction();setTimeout(()=>showAction('স্মৃতির বইয়ের ঘরে যাও',()=>transition(makeStudy)),2200)}
 const chapters=[['শুরুর সেই দিনগুলো','কিছু পরিচয় জীবনের পাতায় নীরবে জায়গা করে নেয়। সময়ের ভাঁজে ছোট ছোট মুহূর্ত জমে থাকে—একটু হাসি, কিছু কথা, আর মনে রাখার মতো কয়েকটি দিন।'],['যতটুকু পাশে থাকতে পেরেছি','যতটুকু ভালো থাকা, যতটুকু সাহস কিংবা সামান্য হাসি ভাগ করে নিতে পেরেছি—সেটুকুই আমার কাছে সুন্দর স্মৃতি। জীবনের পথ সবার জন্য আলাদা, তবু শুভকামনা থেকে যায়।'],['অপূর্ণ স্বপ্নগুলো','সব গল্পের সব ইচ্ছে পূর্ণ হয় না। কিছু স্বপ্ন স্মৃতি হয়ে থাকে, আর কিছু নীরব প্রার্থনা। কোনো অভিযোগ নয়—শুধু চাই, তোমার আগামী দিনগুলো শান্তি, সম্মান আর আনন্দে ভরে উঠুক।']];
-function makeStudy(){clearRoom();room='study';baseRoom(0x171a20);scene.fog=new THREE.Fog(0x171a20,9,22);camera.position.set(0,1.65,4.1);yaw=0;pitch=0;light(-1,2.1,-1,0xffa95d,.8,5);box(0,.82,-.4,2.5,.14,1.4,wood);for(let x of [-.95,.95])box(x,.42,-.4,.1,.7,.1,darkWood);
-// open book
-const book=clickableMesh(box(-.25,.98,-.45,1.25,.09,.82,cream),()=>flipBook(1));box(-.25,1.03,-.45,.06,.03,.8,gold);box(-.25,1.04,-.45,.02,.02,.78,darkWood);
-// gramophone
-const horn=clickableMesh(addMesh(new THREE.ConeGeometry(.36,.55,24,1,true),gold,1.35,1.48,-.65),()=>playVoice());horn.rotation.z=Math.PI/2;const disc=clickableMesh(addMesh(new THREE.CylinderGeometry(.42,.42,.05,40),black,1.3,1.02,-.65),()=>playVoice());disc.rotation.x=Math.PI/2;const needle=box(1.6,1.12,-.45,.04,.36,.04,gold);needle.rotation.z=-.6;
-// drawer
-const drawer=clickableMesh(box(0,.55,.25,1.65,.35,.65,wood),()=>pullDrawer());box(0,.55,.59,.22,.08,.04,gold);
-// rainy window
-box(-2.4,1.8,-3.6,1.65,1.75,.14,darkWood);const glass=clickableMesh(box(-2.4,1.8,-3.5,1.48,1.58,.035,mat(0x526879,.2,.1)),()=>wipeWindow());const msg=document.createElement('canvas');msg.width=512;msg.height=256;const mctx=msg.getContext('2d');mctx.fillStyle='rgba(255,255,255,0)';mctx.fillRect(0,0,512,256);mctx.fillStyle='#f8e5c2';mctx.font='bold 42px serif';mctx.textAlign='center';mctx.fillText('ভালো থেকো, মাফিয়া ✨',256,140);const mtex=new THREE.CanvasTexture(msg);const writing=addMesh(new THREE.PlaneGeometry(1.25,.62),new THREE.MeshBasicMaterial({map:mtex,transparent:true}),-2.4,1.8,-3.46);writing.visible=false;
-const frame=clickableMesh(box(2.3,1.7,-3.6,1.1,1.5,.1,gold),()=>flipBook(1));say('পাশের ঘরে তোমার জন্য কিছু স্মৃতি অপেক্ষা করছে… বইয়ের পাতায় হাত রাখো।',8000);showAction('স্মৃতির বই খোলো',()=>flipBook(0));window.study={writing,glass,drawer,disc}}
-function flipBook(dir){bookPage=(bookPage+dir+3)%3;const c=chapters[bookPage];booktext.innerHTML=`<strong>${c[0]}</strong>${c[1]}<div style="margin-top:12px;font-size:12px;color:#98734b">পাতা ${bookPage+1} / ৩ · স্পর্শ করে পরের পাতা</div>`;booktext.style.display='block';say('বইয়ের পাতা উল্টাতে আবার বইয়ে স্পর্শ করো।',2500);showAction('পরের পাতা',()=>flipBook(1));if(bookPage===2)setTimeout(()=>showAction('বারান্দায় যাও',()=>transition(makeBalcony)),1000)}
-function playVoice(){voice.currentTime=0;voice.play().then(()=>say('একটি ব্যক্তিগত কণ্ঠস্বর…',2500)).catch(()=>say('ভয়েস নোটের জায়গা প্রস্তুত। পরে assets/audio/Voicemail.mp3 নামে ফাইলটি GitHub-এ যোগ করলেই বাজবে।',4200))}function pullDrawer(){drawerOpen=!drawerOpen;const d=window.study?.drawer;if(d)d.position.z=drawerOpen?.92:.25;if(drawerOpen){booktext.innerHTML='<strong>না-পাঠানো চিঠি</strong>কোনো অভিযোগ নেই, আছে শুধুই কৃতজ্ঞতা। জীবনের কিছু মুহূর্ত সুন্দর স্মৃতি হয়ে থেকে যায়। তোমার জন্য আমার প্রার্থনা—তুমি ভালো থেকো, নিরাপদে থেকো, আর তোমার ঘর ভরে থাকুক হাসিতে।<div style="margin-top:12px;font-size:12px;color:#98734b">এই চিঠি কখনো পাঠানো হয়নি…</div>';booktext.style.display='block';say('ড্রয়ারের ভেতর একটি না-পাঠানো চিঠি…',3500);showAction('পুরোনো স্মৃতির খাম খোলো',()=>{say('তোমার সেই পুরোনো জন্মদিনের শুভেচ্ছার স্মৃতি…');window.open('https://www.facebook.com/photo.php?fbid=1203255476978447&set=a=1190328004937861&type=3&mibextid=rS40aB7S9Ucbxw6v','_blank','noopener,noreferrer')})}else{booktext.style.display='none';hideAction()}}
-function wipeWindow(){windowClear=Math.min(1,windowClear+.34);if(window.study?.writing){window.study.writing.visible=windowClear>.5;window.study.writing.material.opacity=Math.min(1,windowClear*1.4)}if(window.study?.glass){window.study.glass.material.transparent=true;window.study.glass.material.opacity=Math.max(.12,1-windowClear*.82)}say(windowClear>.5?'কুয়াশার ওপারে লেখা ফুটে উঠেছে—ভালো থেকো, মাফিয়া ✨':'আঙুল দিয়ে জানালার কুয়াশা মুছে দাও…',2400);if(windowClear>=1)showAction('বারান্দায় যাও',()=>transition(makeBalcony))}
+function makeStudy(){
+ clearRoom();room='study';baseRoom(0x171a20);scene.fog=new THREE.Fog(0x171a20,9,22);camera.position.set(0,1.65,3.8);yaw=0;pitch=0;
+ light(-1,2.1,-1,0xffb86a,1.2,7);light(1,2,-2,0xffd69a,.65,5);
+ box(0,.82,-.4,2.7,.14,1.5,wood);for(const x of [-1,.0,1])box(x,.42,-.4,.1,.7,.1,darkWood);
+ // The memory book is physically open on the table; Bengali text is painted onto its paper pages.
+ const spine=box(0,.99,-.47,.075,.055,.9,mat(0x8d663c));
+ const leftPage=addMesh(new THREE.PlaneGeometry(1.13,.78),new THREE.MeshStandardMaterial({color:0xf0dfbd,roughness:.94}),-.59,1.045,-.47,roomGroup);leftPage.rotation.x=-Math.PI/2;
+ const rightPage=addMesh(new THREE.PlaneGeometry(1.13,.78),new THREE.MeshStandardMaterial({color:0xf6e8ca,roughness:.94}),.59,1.046,-.47,roomGroup);rightPage.rotation.x=-Math.PI/2;
+ const pageCanvas=document.createElement('canvas');pageCanvas.width=900;pageCanvas.height=620;const pageCtx=pageCanvas.getContext('2d');
+ const pageTexture=new THREE.CanvasTexture(pageCanvas);pageTexture.colorSpace=THREE.SRGBColorSpace;
+ rightPage.material=new THREE.MeshBasicMaterial({map:pageTexture,side:THREE.DoubleSide});
+ const leftCanvas=document.createElement('canvas');leftCanvas.width=900;leftCanvas.height=620;const leftCtx=leftCanvas.getContext('2d');leftCtx.fillStyle='#f2e3c3';leftCtx.fillRect(0,0,900,620);leftCtx.fillStyle='#9a7548';leftCtx.textAlign='center';leftCtx.font='bold 54px serif';leftCtx.fillText('স্মৃতির খাতা',450,115);leftCtx.font='30px serif';leftCtx.fillText('কিছু মুহূর্ত, কিছু অনুভূতি',450,190);leftCtx.strokeStyle='#b99b6c';leftCtx.lineWidth=2;leftCtx.strokeRect(42,36,816,548);
+ const leftTex=new THREE.CanvasTexture(leftCanvas);leftTex.colorSpace=THREE.SRGBColorSpace;leftPage.material=new THREE.MeshBasicMaterial({map:leftTex,side:THREE.DoubleSide});
+ window.bookPages={canvas:pageCanvas,ctx:pageCtx,texture:pageTexture,left:leftPage,right:rightPage};
+ const touchPage=clickableMesh(rightPage,()=>flipBook(1));clickableMesh(leftPage,()=>flipBook(-1));
+ const chapter=chapters[0];drawBookPage(chapter,0);
+ say('টেবিলের ওপর খোলা স্মৃতির বইটি দেখো। পাতায় স্পর্শ করলেই লেখা ও স্মৃতি বদলাবে।',7000);
+ showAction('বইয়ের পাতা উল্টাও',()=>flipBook(1));
+}
+function drawBookPage(chapter,index){
+ const b=window.bookPages;if(!b)return;const c=b.ctx;c.clearRect(0,0,900,620);c.fillStyle='#f6e9ce';c.fillRect(0,0,900,620);c.strokeStyle='#c7aa7b';c.lineWidth=3;c.strokeRect(28,26,844,568);
+ c.textAlign='center';c.fillStyle='#70451f';c.font='bold 48px "Noto Sans Bengali",serif';c.fillText(chapter[0],450,105);
+ c.strokeStyle='#bd9864';c.beginPath();c.moveTo(120,140);c.lineTo(780,140);c.stroke();
+ c.textAlign='left';c.fillStyle='#49321f';c.font='34px "Noto Sans Bengali",serif';
+ const words=chapter[1].split('');let lines=[],line='';for(const ch of words){if(line.length>28&&ch===' '){lines.push(line);line='';}else line+=ch;}if(line)lines.push(line);
+ lines.slice(0,7).forEach((ln,i)=>c.fillText(ln,85,220+i*58));
+ c.textAlign='center';c.fillStyle='#9a7548';c.font='24px serif';c.fillText('— '+(index+1)+' —',450,555);b.texture.needsUpdate=true;
+}
+function flipBook(dir){
+ bookPage=(bookPage+dir+chapters.length)%chapters.length;drawBookPage(chapters[bookPage],bookPage);
+ say('স্মৃতির বইয়ের '+(bookPage+1)+' নম্বর পাতা।',2200);
+ showAction(bookPage===chapters.length-1?'গ্রামোফোন ও চিঠির ঘরে যাও':'পরের পাতা',()=>{if(bookPage===chapters.length-1)transition(makeGramophone);else flipBook(1)});
+}
+function makeGramophone(){
+ clearRoom();room='gramophone';baseRoom(0x24180f);scene.fog=new THREE.Fog(0x24180f,10,24);camera.position.set(0,1.65,3.8);yaw=0;pitch=0;
+ light(-1,2,-1,0xffb05b,1.8,8);light(2,2,-2,0xffd18a,1,6);
+ for(let i=0;i<7;i++){box(-3.3+i*.9,2.65,-3.7,.72,.12,.18,darkWood);box(-3.3+i*.9,2.95,-3.7,.68,.45,.16,i%2?wood:mat(0x3c2931));}
+ const cabinet=box(0,.9,-.7,2.7,.18,1.35,wood);box(0,.53,-.7,.12,.65,.12,darkWood);box(-1.15,.53,-.7,.12,.65,.12,darkWood);box(1.15,.53,-.7,.12,.65,.12,darkWood);
+ const horn=clickableMesh(addMesh(new THREE.ConeGeometry(.4,.68,28,1,true),gold,1.15,1.68,-.75),playVoice);horn.rotation.z=Math.PI/2;
+ const hornBase=box(1.15,1.16,-.75,.18,.32,.18,wood);
+ const disc=clickableMesh(addMesh(new THREE.CylinderGeometry(.48,.48,.055,48),black,-.55,1.05,-.72),playVoice);disc.rotation.x=Math.PI/2;
+ const spindle=sphere(-.55,1.1,-.72,.07,gold);const needle=box(-.05,1.28,-.48,.045,.42,.045,gold);needle.rotation.z=-.5;
+ const drawer=clickableMesh(box(0,.68,.12,1.55,.3,.12,wood),pullDrawer);box(0,.68,.2,.18,.07,.05,gold);
+ say('গ্রামোফোনের পাশে একটি না-পাঠানো চিঠি আছে। গ্রামোফোনে স্পর্শ করলে ভয়েস নোট বাজবে।',7000);
+ showAction('গ্রামোফোন চালাও',playVoice);
+ window.study={drawer,disc};
+}
+function playVoice(){
+ voice.currentTime=0;voice.play().then(()=>say('তোমার জন্য রাখা একটি ব্যক্তিগত কণ্ঠস্বর…',3000)).catch(()=>say('ভয়েস নোটের জায়গা প্রস্তুত। পরে assets/audio/Voicemail.mp3 নামে ফাইলটি GitHub-এ যোগ করলেই বাজবে।',4500));
+}
+function pullDrawer(){
+ drawerOpen=!drawerOpen;const d=window.study?.drawer;if(d)d.position.z=drawerOpen?.55:.12;
+ if(drawerOpen){booktext.innerHTML='<strong>না-পাঠানো চিঠি</strong>কোনো অভিযোগ নেই, আছে শুধুই কৃতজ্ঞতা। জীবনের কিছু মুহূর্ত সুন্দর স্মৃতি হয়ে থেকে যায়। তোমার জন্য আমার প্রার্থনা—তুমি ভালো থেকো, নিরাপদে থেকো, আর তোমার ঘর ভরে থাকুক হাসিতে।';booktext.style.display='block';say('ড্রয়ারের ভেতর একটি না-পাঠানো চিঠি…',3500);showAction('Facebook-এর স্মৃতির পোস্ট দেখো',()=>window.open('https://www.facebook.com/photo.php?fbid=1203255476978447&set=a=1190328004937861&type=3&mibextid=rS40aB7S9Ucbxw6v','_blank','noopener,noreferrer'));}
+ else{booktext.style.display='none';hideAction();}
+}
+function makeWindow(){
+ clearRoom();room='window';baseRoom(0x101b31);scene.fog=new THREE.Fog(0x101b31,10,25);camera.position.set(0,1.65,3.8);yaw=0;pitch=0;
+ light(-2,2,-1,0x9abbd8,.9,7);light(2,2,-2,0xffbd76,.6,6);
+ box(0,1.8,-3.7,3.5,2.2,.18,darkWood);const glass=clickableMesh(box(0,1.8,-3.58,3.25,1.95,.035,mat(0x4a6378,.18,.1)),wipeWindow);
+ const canvas=document.createElement('canvas');canvas.width=900;canvas.height=500;const ctx=canvas.getContext('2d');ctx.clearRect(0,0,900,500);ctx.textAlign='center';ctx.fillStyle='#fff0d4';ctx.shadowColor='#ffffff';ctx.shadowBlur=14;ctx.font='bold 76px "Noto Sans Bengali",serif';ctx.fillText('ভালো থেকো,',450,205);ctx.fillText('মাফিয়া ❤️',450,315);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+ const writing=addMesh(new THREE.PlaneGeometry(2.7,1.5),new THREE.MeshBasicMaterial({map:tex,transparent:true}),0,1.8,-3.53);writing.visible=false;
+ for(let i=0;i<5;i++){const drop=sphere(-1.3+i*.65,2.2,-3.48,.035,mat(0xc8e5fa,.2));drop.scale.set(.55,2.5,.5);}
+ window.study={writing,glass};windowClear=0;
+ say('বৃষ্টিভেজা জানালার কুয়াশা আঙুল দিয়ে মুছে দাও। কাঁচের ওপারে তোমার জন্য কিছু লেখা আছে।',7000);
+ showAction('কাঁচের কুয়াশা মোছো',wipeWindow);
+}
+function wipeWindow(){
+ windowClear=Math.min(1,windowClear+.34);
+ if(window.study?.writing)window.study.writing.visible=windowClear>.5;
+ if(window.study?.glass){window.study.glass.material.transparent=true;window.study.glass.material.opacity=Math.max(.12,1-windowClear*.82);}
+ say(windowClear>.5?'কাঁচের ওপারে লেখা ফুটে উঠেছে—ভালো থেকো, মাফিয়া ❤️':'আঙুল দিয়ে জানালার কুয়াশা মুছে দাও…',2400);
+ if(windowClear>=1)showAction('ছাদের বারান্দায় যাও',()=>transition(makeBalcony));
+}
+function makeCakeScene(){
+ clearRoom();room='cake';baseRoom(0x3a2419);scene.fog=new THREE.Fog(0x3a2419,9,22);camera.position.set(0,1.62,3.4);yaw=0;pitch=0;
+ roomGroup.add(new THREE.HemisphereLight(0xffdfb5,0x29150f,1.2));light(0,2.5,-1,0xffb96b,3.4,10);light(-2,2,-2,0xffd79a,1.3,7);
+ box(0,.8,-.65,3.1,.15,1.8,wood);for(const x of [-1.25,1.25])for(const z of [-1.3,.0])box(x,.4,z,.12,.75,.12,darkWood);
+ const cake=new THREE.Group();roomGroup.add(cake);window.celebrationCake=cake;
+ addMesh(new THREE.CylinderGeometry(.7,.72,.45,48),mat(0x54251d,.38),0,1.12,-.65,cake);
+ addMesh(new THREE.CylinderGeometry(.72,.72,.12,48),mat(0xf4d9c1,.3),0,1.4,-.65,cake);
+ addMesh(new THREE.CylinderGeometry(.61,.61,.04,48),mat(0x7d3025,.3),0,1.48,-.65,cake);
+ for(let i=0;i<5;i++){const x=(i-2)*.2;box(x,1.7,-.65,.055,.34,.055,cream,cake);const flame=sphere(x,1.9,-.65,.07,warm,cake);flame.userData.candle=true;}
+ const flameLight=new THREE.PointLight(0xff9c3d,1.6,4);flameLight.position.set(0,1.95,-.65);cake.add(flameLight);window.birthdayFlame=cake.children.filter(o=>o.userData.candle);
+ clickableMesh(cake,extinguish);cake.userData.action=extinguish;
+ const petals=Array.from({length:24},(_,i)=>sphere((Math.random()-.5)*2.4,.91,-.65+(Math.random()-.5)*1.4,.025,i%2?pink:gold));
+ say('কেকের মোমবাতিগুলো জ্বলছে। ইচ্ছে করে ফুঁ দাও, তারপর কেক কাটো।',6500);showAction('ফুঁ দিয়ে মোমবাতি নেভাও',blowOut);
+}
 function makeBalcony(){clearRoom();room='balcony';baseRoom(0x080d22);scene.fog=new THREE.Fog(0x080d22,12,32);camera.position.set(0,1.65,4);yaw=0;pitch=0;box(0,1.5,-4,8,3,.22,mat(0x121a2c));for(let i=0;i<45;i++){const s=sphere((Math.random()-.5)*9,Math.random()*4+.4,-3.6-Math.random()*10,.018,white);s.material=mat(0xe7ddc7)}
 // gift box
 const gift=new THREE.Group();roomGroup.add(gift);box(-1,.55,-.5,1.05,.85,1.05,mat(0x7d1d37),gift);const lid=box(-1,1.02,-.5,1.15,.16,1.15,gold,gift);box(-1,1.13,-.5,.13,.13,1.16,pink,gift);const ribbon=box(-1,1.13,-.5,1.16,.13,.13,pink,gift);clickableMesh(lid,()=>{lid.rotation.x=-1.6;giftPrayer()});
@@ -84,13 +158,13 @@ function playPiano(){birthdayAudio.play().catch(()=>say('গান চালা�
 // rain streaks as lightweight canvas overlay
 const rain=document.createElement('canvas');rain.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.22';document.body.appendChild(rain);const rctx=rain.getContext('2d');let drops=[];function resizeRain(){rain.width=innerWidth/2;rain.height=innerHeight/2;drops=Array.from({length:70},()=>({x:Math.random()*rain.width,y:Math.random()*rain.height,v:2+Math.random()*3}))}resizeRain();function rainFrame(){rctx.clearRect(0,0,rain.width,rain.height);if(room==='study'){rctx.strokeStyle='#b8d9ed';rctx.lineWidth=.7;for(const d of drops){rctx.beginPath();rctx.moveTo(d.x,d.y);rctx.lineTo(d.x-2,d.y+8);rctx.stroke();d.y+=d.v;if(d.y>rain.height){d.y=-10;d.x=Math.random()*rain.width}}}}
 // Camera look and tap / swipe interactions
-let down=null;canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.lastX,dy=e.clientY-down.lastY;if(Math.abs(e.clientX-down.x)+Math.abs(e.clientY-down.y)>7)down.moved=true;if(down.moved){yaw-=dx*.0045;pitch=Math.max(-.48,Math.min(.48,pitch-dy*.0035));}down.lastX=e.clientX;down.lastY=e.clientY});canvas.addEventListener('pointerup',e=>{if(!down)return;const moved=down.moved,dx=e.clientX-down.x,dy=e.clientY-down.y;if(!moved){pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(clickable,true);let obj=hits.find(h=>h.object.userData.action)?.object;if(!obj){let p=hits[0]?.object;while(p&&!p.userData.action)p=p.parent;obj=p}if(obj?.userData.action)obj.userData.action();else if(room==='study'&&Math.abs(dx)<40)flipBook(1)}else if(room==='celebration'&&Math.abs(dx)>55){if(candleOut)cutCake();else say('মোমবাতি নিভিয়ে তারপর কেক কাটো।')}else if(room==='study'&&Math.abs(dy)>42){wipeWindow()}else if(room==='study'&&Math.abs(dx)>45){flipBook(dx<0?1:2)}down=null});
+let down=null;canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.lastX,dy=e.clientY-down.lastY;if(Math.abs(e.clientX-down.x)+Math.abs(e.clientY-down.y)>7)down.moved=true;if(down.moved){yaw-=dx*.0045;pitch=Math.max(-.48,Math.min(.48,pitch-dy*.0035));}down.lastX=e.clientX;down.lastY=e.clientY});canvas.addEventListener('pointerup',e=>{if(!down)return;const moved=down.moved,dx=e.clientX-down.x,dy=e.clientY-down.y;if(!moved){pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(clickable,true);let obj=hits.find(h=>h.object.userData.action)?.object;if(!obj){let p=hits[0]?.object;while(p&&!p.userData.action)p=p.parent;obj=p}if(obj?.userData.action)obj.userData.action();else if(room==='study'&&Math.abs(dx)<40)flipBook(1)}else if(room==='celebration'&&Math.abs(dx)>55){if(candleOut)cutCake();else say('মোমবাতি নিভিয়ে তারপর কেক কাটো।')}else if(room==='window'&&Math.abs(dy)>42){wipeWindow()}else if(room==='study'&&Math.abs(dx)>45){flipBook(dx<0?1:2)}down=null});
 // keyboard support + audio unlock
-window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')yaw+=.08;if(e.key==='ArrowRight')yaw-=.08;if(e.key===' '){if(room==='celebration')candleOut?cutCake():extinguish();else if(room==='study')flipBook(1)}});document.querySelector('#sound').onclick=()=>{if(piano.paused){piano.play();document.querySelector('#sound').textContent='♫'}else{piano.pause();document.querySelector('#sound').textContent='♪'}};document.querySelector('#restart').onclick=()=>{document.querySelector('#finale').classList.remove('show');piano.pause();candleOut=false;cakeCut=false;drawerOpen=false;bookPage=0;windowClear=0;lanternReleased=false;makeOutside()};
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')yaw+=.08;if(e.key==='ArrowRight')yaw-=.08;if(e.key===' '){if(room==='celebration'||room==='cake')candleOut?cutCake():extinguish();else if(room==='study')flipBook(1)}});document.querySelector('#sound').onclick=()=>{if(piano.paused){piano.play();document.querySelector('#sound').textContent='♫'}else{piano.pause();document.querySelector('#sound').textContent='♪'}};document.querySelector('#restart').onclick=()=>{document.querySelector('#finale').classList.remove('show');piano.pause();candleOut=false;cakeCut=false;drawerOpen=false;bookPage=0;windowClear=0;lanternReleased=false;makeOutside()};
 // Offline-ready app shell; bump CACHE_VERSION whenever files change.
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker:',err)));}
 // render loop: capped pixel ratio, no heavy postprocessing
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;for(const d of decor){d.l.intensity=.35+Math.sin(clock.elapsedTime*2+d.phase)*.18}if(window.study?.disc)window.study.disc.rotation.y+=dt*1.8;for(const p of confetti){p.mesh.position.y-=p.fall;p.mesh.rotation.x+=p.spin;p.mesh.rotation.z+=p.spin*.7;if(p.mesh.position.y<.15){p.mesh.position.y=3.8+Math.random()*1.5;p.mesh.position.x=(Math.random()-.5)*6}}rainFrame();renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;for(const d of decor){d.l.intensity=.35+Math.sin(clock.elapsedTime*2+d.phase)*.18}if(window.study?.disc&&room==='gramophone')window.study.disc.rotation.y+=dt*1.8;for(const p of confetti){p.mesh.position.y-=p.fall;p.mesh.rotation.x+=p.spin;p.mesh.rotation.z+=p.spin*.7;if(p.mesh.position.y<.15){p.mesh.position.y=3.8+Math.random()*1.5;p.mesh.position.x=(Math.random()-.5)*6}}rainFrame();renderer.render(scene,camera)}
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));resizeRain()});makeOutside();animate();
 // Voice-note placeholder: upload your recording later as assets/audio/Voicemail.mp3.
 // Old Facebook wish URL placeholder is wired in the drawer interaction above.
