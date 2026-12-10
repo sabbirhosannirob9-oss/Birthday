@@ -8,7 +8,7 @@ A mobile-first, full-screen 3D birthday experience in Bengali. It is designed as
 2. Select `sabbirhosannirob9-oss/Birthday` and branch `main`.
 3. Framework preset: **None**.
 4. Build command: leave blank.
-5. Build output directory: `/` (repository root).
+5. Build output directory: `.` (repository root).
 6. Deploy. Open the generated HTTPS URL on a phone.
 
 For an existing Pages project, keep the production branch as `main` and the output directory as `/`. New commits to `main` trigger a new deployment when Git integration is enabled.
@@ -18,14 +18,17 @@ For an existing Pages project, keep the production branch as `main` and the outp
 - Night exterior: touch the doorbell, hear the chime, and enter.
 - Dark room: turn on the light to reveal the birthday room and start the birthday track.
 - Birthday room: portrait, December 20 calendar, cake, candle blow-out (microphone where permitted, touch fallback), and cake-cut interaction.
-- Memory/study room: three Bangla book chapters, gramophone, drawer letter, linked Facebook birthday-wish memory, and a rainy window reveal.
+- Birthday celebration room, followed by a separate cake-cutting room.
+- Memory room: three Bengali chapters rendered on the open book's paper pages.
+- Gramophone room: voice-note placeholder and a drawer letter linking to the Facebook birthday-wish post.
+- Rainy window room: wipe the fogged glass to reveal the Bengali message.
 - Midnight balcony: family prayer, infinity wish counter, heartbeat and lantern finale.
 
 ## Files and personalisation
 
 - `index.html` — Three.js scene, touch controls, story, sound and interactions.
 - `sw.js` — service worker. Cache version is bumped on releases so browsers refresh the app shell.
-- `assets/images/mafiya-portrait.jpg` — portrait displayed in the birthday room.
+- `assets/images/mafiya-portrait.jpg` — portrait displayed in the entrance and birthday rooms.
 - `assets/audio/Happy_birthday.mp3` — birthday music.
 - `assets/audio/Voicemail.mp3` — reserved voice-note filename. **This file is intentionally not included yet.** Upload your recording later using this exact path and filename; the gramophone interaction already points here and handles the missing file gracefully.
 
