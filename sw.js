@@ -1,5 +1,5 @@
 /* Mafiya Birthday World — update this version whenever the experience/assets change. */
-const CACHE_VERSION = 'mafiya-world-v3';
+const CACHE_VERSION = 'mafiya-world-v4';
 const APP_SHELL = [
   './',
   './index.html',
