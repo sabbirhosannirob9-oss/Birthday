@@ -1,10 +1,9 @@
 /* Mafiya Birthday World — update this version whenever the experience/assets change. */
-const CACHE_VERSION = 'mafiya-world-v5';
+const CACHE_VERSION = 'mafiya-world-v6';
 const APP_SHELL = [
   './',
   './index.html',
   './assets/audio/Happy_birthday.mp3',
-  './assets/audio/Voicemail.mp3',
   './assets/images/mafiya-portrait.jpg'
 ];
 self.addEventListener('install', event => {
